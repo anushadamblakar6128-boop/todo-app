@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do List</title>
+  <style>
+    body { font-family: Arial; max-width: 400px; margin: 40px auto; }
+    li { display: flex; justify-content: space-between; margin: 8px 0; }
+    .done span { text-decoration: line-through; color: gray; }
+  </style>
+</head>
+<body>
+  <h2>To-Do List</h2>
+  <input id="taskInput" placeholder="Enter a task">
+  <button onclick="addTask()">Add</button>
+  <ul id="list"></ul>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function save() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function render() {
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      tasks.forEach(task => {
+        const li = document.createElement("li");
+        if (task.done) li.className = "done";
+        li.innerHTML = `
+          <span onclick="toggleTask(${task.id})">${task.text}</span>
+          <button onclick="deleteTask(${task.id})">X</button>`;
+        list.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.push({ id: Date.now(), text: text, done: false });
+      input.value = "";
+      save();
+      render();
+    }
+
+    function toggleTask(id) {
+      const task = tasks.find(t => t.id === id);
+      task.done = !task.done;
+      save();
+      render();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      save();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
